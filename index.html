@@ -123,8 +123,9 @@
             position: relative;
             margin: 0 auto;
             max-width: 900px;
-            overflow-x: auto; 
+            overflow-x: auto;
             padding-bottom: 2rem;
+            -webkit-overflow-scrolling: touch;
         }
 
         /* Tree Structural Layout */
@@ -134,6 +135,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: 100%;
             min-width: 700px; /* Preserve tree width */
             padding: 0 1rem;
         }
@@ -222,7 +224,10 @@
         #tree-svg {
             position: absolute;
             top: 0; left: 0;
-            width: 100%; height: 100%;
+            width: 100%;
+            height: 100%;
+            min-width: 100%;
+            min-height: 100%;
             overflow: visible;
             pointer-events: none;
             z-index: 1; /* Sits directly behind the nodes */
@@ -849,6 +854,10 @@
             ];
 
             const containerRect = document.querySelector('.tree-container').getBoundingClientRect();
+            const wrapperRect = document.querySelector('.tree-nodes-wrapper').getBoundingClientRect();
+            svg.style.width = `${wrapperRect.width}px`;
+            svg.style.height = `${wrapperRect.height}px`;
+            svg.setAttribute('viewBox', `0 0 ${wrapperRect.width} ${wrapperRect.height}`);
 
             connections.forEach(conn => {
                 const fromEl = document.getElementById(conn.from);
@@ -864,19 +873,19 @@
                 let d = "";
 
                 if (conn.type === 'horizontal') {
-                    const startX = fRect.right - containerRect.left;
-                    const startY = fRect.top + fRect.height / 2 - containerRect.top;
-                    const endX = tRect.left - containerRect.left - 6; 
-                    const endY = tRect.top + tRect.height / 2 - containerRect.top;
+                    const startX = fRect.right - wrapperRect.left;
+                    const startY = fRect.top + fRect.height / 2 - wrapperRect.top;
+                    const endX = tRect.left - wrapperRect.left - 6; 
+                    const endY = tRect.top + tRect.height / 2 - wrapperRect.top;
                     
                     const curveOffset = Math.abs(endX - startX) / 2;
                     d = `M ${startX} ${startY} C ${startX + curveOffset} ${startY}, ${endX - curveOffset} ${endY}, ${endX} ${endY}`;
                 } else {
-                    const startX = fRect.left + fRect.width / 2 - containerRect.left;
-                    const startY = fRect.bottom - containerRect.top;
+                    const startX = fRect.left + fRect.width / 2 - wrapperRect.left;
+                    const startY = fRect.bottom - wrapperRect.top;
                     
-                    const endX = tRect.left + tRect.width / 2 - containerRect.left;
-                    const endY = tRect.top - containerRect.top - 6; 
+                    const endX = tRect.left + tRect.width / 2 - wrapperRect.left;
+                    const endY = tRect.top - wrapperRect.top - 6; 
                     
                     const curveOffset = Math.abs(endY - startY) / 1.5;
                     d = `M ${startX} ${startY} C ${startX} ${startY + curveOffset}, ${endX} ${endY - curveOffset}, ${endX} ${endY}`;
