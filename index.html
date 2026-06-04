@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons from the Prophets</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --white: #FFFFFF;
+            --blush: #FDF0F3;
+            --nude: #F9E8EC;
+            --rose: #E8B4BE;
+            --text-dark: #4A3A3D;
+            --text-light: #7A6267;
+            
+            /* Highly visible thick brown for wavy lines -> changed to elegant narrow */
+            --brown-lines: #8B7377;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--nude);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* SVG Floral Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 10C50 30 30 30 20 50C10 70 30 80 50 80C70 80 90 70 100 50C110 30 90 30 80 10C70 0 60 10 60 10Z' fill='%23E8B4BE' fill-opacity='0.1'/%3E%3Cpath d='M40 30C30 45 15 45 10 60C5 75 15 85 30 85C45 85 55 75 60 60C65 45 55 45 50 30C45 20 40 30 40 30Z' fill='%23E8B4BE' fill-opacity='0.08'/%3E%3C/svg%3E");
+            background-size: 300px;
+            z-index: -2;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Falling Petals */
+        .petal {
+            position: fixed;
+            background-color: var(--rose);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.3;
+            z-index: -1;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(0.5); opacity: 0; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 6rem 0 4rem;
+            animation: fadeInUp 1s ease backwards;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            color: var(--text-dark);
+            margin: 0 0 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            font-style: italic;
+            margin: 0 0 2rem;
+        }
+        .divider {
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose), transparent);
+            margin: 0 auto;
+        }
+
+        /* -------------------------------------
+           PROPER TREE STRUCTURE
+        -------------------------------------- */
+        .tree-section {
+            padding: 2rem 0;
+            position: relative;
+            text-align: center;
+            animation: fadeInUp 1s ease backwards;
+            animation-delay: 0.2s;
+        }
+        .tree-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--text-dark);
+        }
+        
+        .tree-container {
+            position: relative;
+            margin: 0 auto;
+            max-width: 900px;
+            overflow-x: auto; 
+            padding-bottom: 2rem;
+        }
+
+        /* Tree Structural Layout */
+        .tree-nodes-wrapper {
+            position: relative;
+            z-index: 2; /* Nodes sit above SVG */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 700px; /* Preserve tree width */
+            padding: 0 1rem;
+        }
+        .tree-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tree-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2.5rem;
+            flex-wrap: nowrap; /* Forces tree strict structure */
+        }
+        .spacer {
+            height: 4rem; 
+            width: 1px; 
+        }
+        .tree-divider {
+            margin: 4rem auto;
+            width: 250px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--brown-lines), transparent);
+            opacity: 0.4;
+        }
+
+        /* The Nodes */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .node {
+            background: var(--white);
+            border: 1px solid var(--rose);
+            border-radius: 30px; /* Minimalistic pill shape */
+            padding: 0.6rem 1.4rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            box-shadow: 0 2px 10px rgba(232, 180, 190, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 120px;
+            animation: float 4s ease-in-out infinite;
+        }
+        .node:nth-child(even) { animation-delay: 1s; }
+        .node:nth-child(3n) { animation-delay: 2s; }
+
+        .node:hover {
+            animation: none !important;
+            transform: scale(1.05) translateY(-2px) !important;
+            border-color: var(--brown-lines);
+            box-shadow: 0 4px 15px rgba(139, 115, 119, 0.15);
+            z-index: 10;
+        }
+        .node-subtitle {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: var(--text-light);
+            display: block;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fake-node {
+            background: transparent;
+            border: 1px dashed rgba(139, 115, 119, 0.3);
+            color: var(--text-light);
+            box-shadow: none;
+            cursor: default;
+        }
+        .fake-node:hover {
+            transform: none !important;
+            border-color: rgba(139, 115, 119, 0.3);
+            box-shadow: none;
+        }
+
+        /* Proper Visible SVG Wavy Lines - Narrow & Elegant */
+        #tree-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 1; /* Sits directly behind the nodes */
+        }
+        #tree-svg path {
+            stroke: var(--brown-lines);
+            stroke-width: 1.2px; /* Very narrow, minimalistic */
+            fill: none;
+            stroke-linecap: round;
+            opacity: 0.6;
+            marker-end: url(#arrow); 
+        }
+
+        /* -------------------------------------
+           GRID CARDS SECTION
+        -------------------------------------- */
+        
+        .controls-container {
+            max-width: 700px;
+            margin: 2rem auto 4rem;
+            background: linear-gradient(180deg, var(--white) 0%, rgba(255,255,255,0.4) 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(232, 180, 190, 0.3);
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(232, 180, 190, 0.1);
+            animation: fadeInUp 0.8s ease backwards;
+        }
+        .controls-container h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            margin: 0 0 0.5rem;
+            color: var(--text-dark);
+        }
+        .controls-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        
+        .toggle-group {
+            display: inline-flex;
+            background: var(--nude);
+            border-radius: 40px;
+            padding: 0.4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.3rem;
+            border: 1px solid rgba(232, 180, 190, 0.3);
+        }
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            border-radius: 30px;
+            padding: 0.6rem 1.2rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-dark);
+        }
+        .toggle-btn:hover {
+            color: var(--brown-lines);
+        }
+        .toggle-btn.active {
+            background: var(--white);
+            color: var(--brown-lines);
+            box-shadow: 0 2px 10px rgba(139, 115, 119, 0.15);
+        }
+
+        .grid-section {
+            padding: 0 0 8rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* Minimalistic Royal Card */
+        .card {
+            background: linear-gradient(135deg, #FFFFFF 40%, #FDF2F4 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: none;
+            border: 1px solid rgba(232, 180, 190, 0.25);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            animation: fadeInUp 0.8s ease backwards;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--rose);
+        }
+
+        .card-tag {
+            display: inline-block;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--brown-lines);
+            background: rgba(232, 180, 190, 0.15);
+            border-radius: 20px;
+            padding: 0.25rem 0.8rem;
+            margin-bottom: 0.6rem;
+            width: fit-content;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem; 
+            color: var(--text-dark);
+            margin: 0;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .card-chevron {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.4;
+        }
+        .card:hover .card-chevron { opacity: 0.7; }
+        .card.open .card-chevron {
+            transform: rotate(180deg);
+            opacity: 0.7;
+        }
+
+        /* Seamless Grid Accordion */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 0;
+        }
+        .card.open .accordion-content {
+            grid-template-rows: 1fr;
+            margin-top: 1rem;
+        }
+        .card.open .card-title {
+            color: var(--brown-lines);
+        }
+        
+        .accordion-inner {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reflection-area {
+            width: 100%;
+            border-top: 1px solid rgba(139, 115, 119, 0.2);
+            padding-top: 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            box-sizing: border-box;
+        }
+        
+        .reflection-area ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+        .reflection-area li {
+            margin-bottom: 0.6rem;
+            line-height: 1.5;
+        }
+        .reflection-area li strong {
+            color: var(--brown-lines);
+            font-weight: 500;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .container { padding: 0 1rem; }
+            .hero { padding: 4rem 0 2rem; }
+            .hero h1 { font-size: 2.5rem; }
+            
+            .controls-container { margin: 1rem 0 2rem; padding: 1.5rem 1rem; }
+            .toggle-btn { padding: 0.5rem 1rem; font-size: 0.85rem; }
+            .card { padding: 1.2rem; }
+            .card-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="petals"></div>
+
+    <div class="container">
+        
+        <!-- Hero -->
+        <section class="hero">
+            <h1>Lessons from the Prophets</h1>
+            <p>What I Learned — A Tafseer Reflection</p>
+            <div class="divider"></div>
+        </section>
+
+        <!-- Proper Structured Tree -->
+        <section class="tree-section" id="tree">
+            <h2>The Prophetic Lineage</h2>
+            
+            <div class="tree-container">
+                <svg id="tree-svg">
+                    <defs>
+                        <!-- Elegant sharp Arrowhead -->
+                        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B7377" opacity="0.8" />
+                        </marker>
+                    </defs>
+                </svg>
+                
+                <div class="tree-nodes-wrapper">
+                    
+                    <!-- Lineage Branch -->
+                    <div class="tree-col">
+                        <div class="node" id="n-nooh" onclick="scrollToCard('Nooh AS')">Nooh AS <span class="node-subtitle">Ancestor</span></div>
+                        <div class="spacer"></div>
+                        
+                        <div class="node" id="n-ibraheem" style="cursor:default;">Ibraheem AS <span class="node-subtitle">Patriarch</span></div>
+                        <div class="spacer"></div>
+                        
+                        <div class="tree-row">
+                            <!-- Loot Branch -->
+                            <div class="tree-col">
+                                <div class="node" id="n-loot" onclick="scrollToCard('Loot AS')">Loot AS <span class="node-subtitle">Nephew</span></div>
+                            </div>
+                            
+                            <!-- Ismail Branch -->
+                            <div class="tree-col">
+                                <div class="node" id="n-ismail" onclick="scrollToCard('Ismail AS')">Ismail AS</div>
+                                <div class="spacer"></div>
+                                <div class="node fake-node" id="n-arabian">Arabian Lineage<span class="node-subtitle">Prophet Muhammad ﷺ</span></div>
+                            </div>
+                            
+                            <!-- Ishaq Branch -->
+                            <div class="tree-col">
+                                <div class="node" id="n-ishaq" onclick="scrollToCard('Ishaq AS')">Ishaq AS</div>
+                                <div class="spacer"></div>
+                                <div class="node" id="n-yaqoob" onclick="scrollToCard('Yaqoob AS')">Yaqoob AS</div>
+                                <div class="spacer"></div>
+                                
+                                <div class="tree-row" style="gap: 1.5rem;">
+                                    <div class="tree-col">
+                                        <div class="node" id="n-yousuf" onclick="scrollToCard('Yousuf AS')">Yousuf AS</div>
+                                    </div>
+                                    <div class="tree-col">
+                                        <div class="node fake-node" id="n-brothers">12 Sons</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider tree-divider"></div>
+
+                    <!-- Musa & Haroon (Brothers side by side) -->
+                    <div class="tree-row" style="gap: 5rem;">
+                        <div class="node" id="n-musa" onclick="scrollToCard('Musa AS')">Musa AS</div>
+                        <div class="node" id="n-haroon" onclick="scrollToCard('Haroon AS')">Haroon AS <span class="node-subtitle">Brother</span></div>
+                    </div>
+
+                    <div class="divider tree-divider"></div>
+
+                    <!-- Dawood & Suleiman -->
+                    <div class="tree-col">
+                        <div class="node" id="n-dawood" onclick="scrollToCard('Dawood AS')">Dawood AS</div>
+                        <div class="spacer"></div>
+                        <div class="node" id="n-suleiman" onclick="scrollToCard('Suleiman AS')">Suleiman AS <span class="node-subtitle">Son</span></div>
+                    </div>
+
+                    <div class="divider tree-divider"></div>
+
+                    <!-- Zakriya, Yahya, Esaa -->
+                    <div class="tree-col">
+                        <div class="node" id="n-zakriya" onclick="scrollToCard('Zakriya AS')">Zakriya AS <span class="node-subtitle">Guardian of Maryam</span></div>
+                        <div class="spacer"></div>
+                        <div class="tree-row" style="gap: 4rem;">
+                            <div class="tree-col">
+                                <div class="node" id="n-yahya" onclick="scrollToCard('Yahya AS')">Yahya AS <span class="node-subtitle">Son</span></div>
+                            </div>
+                            <div class="tree-col">
+                                <div class="node" id="n-esaa" onclick="scrollToCard('Esaa AS')">Esaa AS <span class="node-subtitle">Born to Maryam</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider tree-divider"></div>
+
+                    <!-- Independent -->
+                    <div class="tree-row" style="gap: 3rem;">
+                        <div class="node" onclick="scrollToCard('Ilyas AS')">Ilyas AS</div>
+                        <div class="node" onclick="scrollToCard('Yunus AS')">Yunus AS</div>
+                        <div class="node" onclick="scrollToCard('Ayub AS')">Ayub AS</div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Section with Toggle Categories -->
+        <section class="grid-section">
+            
+            <div class="controls-container">
+                <h3>Explore by Prophetic Era</h3>
+                <p class="controls-desc">Tap a category below to filter the reflections based on the overarching themes of their prophethood. Discover lessons from founders, leaders, and devoted reformers.</p>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" data-filter="all">All Prophets</button>
+                    <button class="toggle-btn" data-filter="1">Founders & Patriarchs</button>
+                    <button class="toggle-btn" data-filter="2">Kings & Nation Builders</button>
+                    <button class="toggle-btn" data-filter="3">Reformers & Devotees</button>
+                </div>
+            </div>
+
+            <div class="grid" id="cards-container">
+                <!-- Cards will be generated by JS -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Data containing 5-6 well-researched authentic lessons per Prophet
+        const prophetsData = [
+            { 
+                name: "Nooh AS", group: "1", emoji: "🪻",
+                lessons: `<ul>
+                    <li><strong>Patience in Dawah:</strong> Persisted in preaching the truth for 950 years despite continuous rejection.</li>
+                    <li><strong>Trust in Allah's Plan:</strong> Built the ark on land without doubting Allah's command, even while being mocked.</li>
+                    <li><strong>Divine Timing:</strong> Taught that results are in Allah's hands; our duty is only sincere effort.</li>
+                    <li><strong>Firmness in Belief:</strong> Remained steadfast even when his own son refused to join the believers.</li>
+                    <li><strong>Gratitude:</strong> Described in the Quran as a "grateful servant" (Abdan Shakoora) despite extreme hardships.</li>
+                    <li><strong>Unwavering Commitment:</strong> He never compromised the message of Tawheed to please his people.</li>
+                </ul>`
+            },
+            { 
+                name: "Ishaq AS", group: "1", emoji: "🪻",
+                lessons: `<ul>
+                    <li><strong>Reward of Patience:</strong> Born as a miraculous gift to his parents in their old age, showing Allah's promise is always fulfilled.</li>
+                    <li><strong>Continuing the Legacy:</strong> Carried forward the banner of pure monotheism (Tawheed) inherited from his father.</li>
+                    <li><strong>Blessed Progeny:</strong> Became the forefather of many subsequent Prophets, including Yaqoob and Yousuf.</li>
+                    <li><strong>Submission to Truth:</strong> Lived a life completely dedicated to the teachings of his righteous father.</li>
+                    <li><strong>Praised Character:</strong> Mentioned in the Quran alongside Ibraheem and Yaqoob as men of vision and strength in worship.</li>
+                </ul>`
+            },
+            { 
+                name: "Yaqoob AS", group: "1", emoji: "🪻",
+                lessons: `<ul>
+                    <li><strong>Sabrun Jameel:</strong> Responded to profound grief with beautiful patience, complaining only to Allah, not people.</li>
+                    <li><strong>Unwavering Hope:</strong> Never despaired of Allah's mercy, maintaining certainty that he would reunite with Yousuf.</li>
+                    <li><strong>Trust in Divine Decree:</strong> Advised his sons to take precautions, yet recognized that ultimately Allah's will prevails.</li>
+                    <li><strong>Suppressing Anger:</strong> Did not react with vengeance toward his sons who plotted against Yousuf, leaving their judgment to Allah.</li>
+                    <li><strong>Prophetic Wisdom:</strong> Possessed deep knowledge from Allah and maintained his faith throughout decades of trial.</li>
+                </ul>`
+            },
+            { 
+                name: "Ismail AS", group: "1",
+                lessons: `<ul>
+                    <li><strong>Absolute Submission:</strong> Immediately submitted to the command of Allah regarding his own sacrifice without hesitation.</li>
+                    <li><strong>Filial Piety:</strong> Supported and respected his father unconditionally, offering him comfort during the hardest test.</li>
+                    <li><strong>Building the Kaaba:</strong> Assisted his father Ibraheem AS in building the foundations of the Sacred House.</li>
+                    <li><strong>Patience and Steadfastness:</strong> Praised in the Quran specifically as being among the patient and righteous.</li>
+                    <li><strong>Fulfilling Promises:</strong> Known for strictly keeping his promises and commanding his people to prayer and charity.</li>
+                </ul>`
+            },
+            { 
+                name: "Yousuf AS", group: "2",
+                lessons: `<ul>
+                    <li><strong>Moral Purity:</strong> Chose the hardship of prison over displeasing Allah when faced with intense temptation.</li>
+                    <li><strong>Forgiveness and Grace:</strong> Forgave his brothers completely when he had absolute power, saying "No blame will there be upon you today."</li>
+                    <li><strong>Divine Wisdom:</strong> Showed how Allah works through hardship (well, slavery, prison) to elevate the righteous.</li>
+                    <li><strong>Excellence in Duty:</strong> Managed the resources of Egypt with complete honesty, wisdom, and foresight during a crisis.</li>
+                    <li><strong>Filial Devotion:</strong> Honored his parents deeply by raising them upon his throne when they arrived in Egypt.</li>
+                </ul>`
+            },
+            { 
+                name: "Musa AS", group: "2",
+                lessons: `<ul>
+                    <li><strong>Courage against Tyranny:</strong> Stood firmly against the oppressive Pharaoh, relying entirely on Allah's support.</li>
+                    <li><strong>Divine Mission:</strong> A sign of Allah sent to guide and bless humanity with revelation and wisdom.</li>
+                    <li><strong>Tawakkul:</strong> Maintained absolute certainty in Allah's rescue even when trapped between the Red Sea and the army.</li>
+                    <li><strong>Seeking Knowledge:</strong> Traveled to learn from Khidr, showing that even a great Prophet must humble himself to gain wisdom.</li>
+                    <li><strong>Advocacy for the Weak:</strong> Always stood up against injustice, defending the oppressed even before his prophethood.</li>
+                </ul>`
+            },
+            { 
+                name: "Haroon AS", group: "2",
+                lessons: `<ul>
+                    <li><strong>Supportive Brotherhood:</strong> Served as a strong, eloquent support to Musa AS, illustrating the power of righteous companionship.</li>
+                    <li><strong>Preserving Unity:</strong> Strove to prevent division among the Children of Israel during Musa's absence.</li>
+                    <li><strong>Gentle Approach:</strong> Used wisdom and soft speech even when addressing an arrogant tyrant like Pharaoh.</li>
+                    <li><strong>Shared Responsibility:</strong> Handled the immense burden of guiding a difficult nation alongside his brother.</li>
+                    <li><strong>Prophetic Forbearance:</strong> Maintained his composure and faith when his own people threatened to kill him.</li>
+                </ul>`
+            },
+            { 
+                name: "Dawood AS", group: "2",
+                lessons: `<ul>
+                    <li><strong>Balancing Power and Devotion:</strong> Managed a mighty kingdom but remained deeply devoted to Allah through fasting and prayer.</li>
+                    <li><strong>Quick Repentance:</strong> Always rushed to seek forgiveness and correct himself whenever he realized a mistake.</li>
+                    <li><strong>Gratitude in Action:</strong> Used his God-given talents (like softening iron and his beautiful voice) to glorify Allah.</li>
+                    <li><strong>Justice in Ruling:</strong> Commanded by Allah to judge between people with absolute truth and fairness.</li>
+                    <li><strong>Humility before the Divine:</strong> Despite being a powerful king, he remained devoted to worship, prayer, and remembrance of Allah.</li>
+                </ul>`
+            },
+            { 
+                name: "Suleiman AS", group: "2",
+                lessons: `<ul>
+                    <li><strong>Perspective on Wealth:</strong> Recognized his unparalleled kingdom as a test of gratitude, not a reason for arrogance.</li>
+                    <li><strong>Justice and Wisdom:</strong> Showed profound wisdom in judgment and understanding, ruling with fairness from a young age.</li>
+                    <li><strong>Utilizing Resources for Good:</strong> Used the resources and authority granted by Allah including the wind, animals, and jinn in service of Allah's commands and righteous governance.</li>
+                    <li><strong>Humility to Allah:</strong> Readily smiled and thanked Allah when he understood the speech of the ant.</li>
+                    <li><strong>Beautiful Repentance:</strong> Whenever tested by worldly blessings, he turned back to Allah in remembrance, gratitude, and devotion.</li>
+                </ul>`
+            },
+            { 
+                name: "Ayub AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Exemplar of Patience:</strong> Endured immense physical illness and loss of wealth and family without ever losing faith.</li>
+                    <li><strong>Sincere Supplication:</strong> Turned only to Allah in his distress with the humblest du'a: "Indeed, adversity has touched me..."</li>
+                    <li><strong>Gratitude in Hardship:</strong> Maintained patience and turned to Allah's mercy despite prolonged hardship.</li>
+                    <li><strong>Fulfillment of Oaths:</strong> Showed how to fulfill an oath in a way that is merciful, as guided by Allah.</li>
+                    <li><strong>Divine Restoration:</strong> Taught that Allah can restore and multiply what was lost when a believer is truly patient.</li>
+                </ul>`
+            },
+            { 
+                name: "Loot AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Righteousness in Corruption:</strong> Remained steadfast in his morality and faith despite living amidst a deeply corrupt society.</li>
+                    <li><strong>Courageous Opposition:</strong> Openly condemned the immoral acts of his people despite threats of expulsion.</li>
+                    <li><strong>Enduring Hardship:</strong> Bore the emotional pain of his own wife rejecting the truth and siding with the transgressors.</li>
+                    <li><strong>Hospitality:</strong> Showed extreme care and protection for his guests against a hostile mob.</li>
+                    <li><strong>Reliance on Allah:</strong> Relied solely on Allah for salvation when he felt completely powerless against his people.</li>
+                </ul>`
+            },
+            { 
+                name: "Ilyas AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Firmness in Isolation:</strong> Stood courageously against the widespread worship of the idol Baal.</li>
+                    <li><strong>Dedication to Monotheism:</strong> Tirelessly reminded his people to fear Allah and abandon their false deities.</li>
+                    <li><strong>Courage against Power:</strong> Did not fear the corrupt rulers who enforced idolatry upon the masses.</li>
+                    <li><strong>Patience in Rejection:</strong> Endured the stubbornness of his people who repeatedly denied his message.</li>
+                    <li><strong>Divine Protection:</strong> Relied entirely on Allah to protect him from the plots of the idolaters.</li>
+                </ul>`
+            },
+            { 
+                name: "Yunus AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>The Power of Repentance:</strong> Acknowledged his mistake in the darkness of the whale, turning back to Allah sincerely.</li>
+                    <li><strong>Universal Du'a:</strong> Left us the powerful prayer: "There is no deity except You... Indeed, I have been of the wrongdoers."</li>
+                    <li><strong>Accepting Responsibility:</strong> Did not blame others or his circumstances, but immediately admitted his own fault.</li>
+                    <li><strong>Returning to Duty:</strong> Went right back to his people after his trial to fulfill his mission.</li>
+                    <li><strong>Mercy of Allah:</strong> His story proves that Allah can rescue a believer from literally any depth of darkness.</li>
+                </ul>`
+            },
+            { 
+                name: "Zakriya AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Persistence in Du'a:</strong> Continued to pray for a righteous heir despite his extreme old age, never losing hope.</li>
+                    <li><strong>Secret Supplication:</strong> Called upon his Lord in a private, gentle voice, showing the etiquette of intimate prayer.</li>
+                    <li><strong>Dedication to Worship:</strong> Served the sanctuary selflessly throughout his life.</li>
+                    <li><strong>Righteous Mentorship:</strong> Took responsibility for guiding and providing for Maryam, observing her miraculous provisions.</li>
+                    <li><strong>Gratitude for Miracles:</strong> Submitted fully to Allah's sign when granted his miraculous wish.</li>
+                </ul>`
+            },
+            { 
+                name: "Yahya AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Firmness in Faith:</strong> Held firmly to the Scripture with wisdom and strength even from a very young age.</li>
+                    <li><strong>Gentleness and Piety:</strong> Known for his deep compassion, purity, and profound respect for his parents.</li>
+                    <li><strong>Fear of Allah:</strong> Known for his continuous awe and love for his Creator.</li>
+                    <li><strong>Uncompromising Truth:</strong> Spoke the truth fearlessly against corrupt leaders, leading to his martyrdom.</li>
+                    <li><strong>Divine Commendation:</strong> Described by Allah as honorable, chaste, and a prophet from among the righteous.</li>
+                </ul>`
+            },
+            { 
+                name: "Esaa AS", group: "3",
+                lessons: `<ul>
+                    <li><strong>Miracle of Allah:</strong> Born miraculously without a father, demonstrating that Allah is not bound by the laws of nature.</li>
+                    <li><strong>Focus on the Spiritual:</strong> A sign of Allah sent to guide and bless humanity with revelation and wisdom.</li>
+                    <li><strong>Speaking Truth:</strong> Defended his mother's honor while still an infant in the cradle, declaring his prophethood.</li>
+                    <li><strong>Compassion and Healing:</strong> By Allah's permission, healed the blind and the leper, showing immense mercy.</li>
+                    <li><strong>Absolute Monotheism:</strong> Consistently directed all worship to Allah alone, explicitly rejecting any divinity for himself.</li>
+                </ul>`
+            }
+        ];
+
+        const groupLabels = { '1': 'Founders & Patriarchs', '2': 'Kings & Nation Builders', '3': 'Reformers & Devotees' };
+        const cardsContainer = document.getElementById('cards-container');
+
+        prophetsData.forEach((p, index) => {
+            const safeId = p.name.replace(/\s+/g, '-').toLowerCase();
+            const delay = (index % 4) * 0.15 + 's';
+            const tagLabel = groupLabels[p.group] || '';
+
+            const cardHTML = `
+                <div class="card" data-group="${p.group}" id="card-${safeId}" style="animation-delay: ${delay};" onclick="toggleCard(this)">
+                    <div class="card-tag">${tagLabel}</div>
+                    <div class="card-header">
+                        <h3 class="card-title">${p.name}</h3>
+                        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    
+                    <div class="accordion-content" onclick="event.stopPropagation()">
+                        <div class="accordion-inner">
+                            <div class="reflection-area">
+                                ${p.lessons}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            cardsContainer.insertAdjacentHTML('beforeend', cardHTML);
+        });
+
+        function toggleCard(cardElement) {
+            document.querySelectorAll('.card').forEach(c => {
+                if (c !== cardElement) c.classList.remove('open');
+            });
+            cardElement.classList.toggle('open');
+        }
+
+        const filterBtns = document.querySelectorAll('.toggle-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const filter = btn.getAttribute('data-filter');
+                const cards = document.querySelectorAll('.card');
+                
+                cards.forEach(card => {
+                    card.classList.remove('open');
+                    if (filter === 'all' || card.getAttribute('data-group') === filter) {
+                        card.style.display = 'flex';
+                        card.style.animation = 'none';
+                        card.offsetHeight; 
+                        card.style.animation = null; 
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        function scrollToCard(name) {
+            const safeId = name.replace(/\s+/g, '-').toLowerCase();
+            const card = document.getElementById(`card-${safeId}`);
+            if (card) {
+                document.querySelector('[data-filter="all"]').click();
+                setTimeout(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+                    card.classList.add('open');
+                    
+                    card.style.boxShadow = '0 0 25px rgba(139, 115, 119, 0.2)';
+                    card.style.borderColor = 'var(--brown-lines)';
+                    setTimeout(() => {
+                        card.style.boxShadow = '';
+                        card.style.borderColor = '';
+                    }, 2500);
+                }, 300); 
+            }
+        }
+
+        const petalContainer = document.getElementById('petals');
+        for (let i = 0; i < 25; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.width = (Math.random() * 18 + 8) + 'px';
+            petal.style.height = (Math.random() * 18 + 8) + 'px';
+            petal.style.animationDuration = (Math.random() * 12 + 6) + 's';
+            petal.style.animationDelay = (Math.random() * 8) + 's';
+            const colors = ['var(--rose)', '#E6B0BB', '#EBAAB6'];
+            petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            petalContainer.appendChild(petal);
+        }
+
+        /* -------------------------------------
+           WAVY SVG LINE DRAWING ENGINE
+        -------------------------------------- */
+        function drawTreeLines() {
+            const svg = document.getElementById('tree-svg');
+            const oldPaths = svg.querySelectorAll('path.connection');
+            oldPaths.forEach(p => p.remove());
+            
+            const connections = [
+                // Main lineage branch
+                { from: 'n-nooh', to: 'n-ibraheem' },
+                { from: 'n-ibraheem', to: 'n-loot' },
+                { from: 'n-ibraheem', to: 'n-ismail' },
+                { from: 'n-ibraheem', to: 'n-ishaq' },
+                { from: 'n-ismail', to: 'n-arabian' },
+                { from: 'n-ishaq', to: 'n-yaqoob' },
+                { from: 'n-yaqoob', to: 'n-yousuf' },
+                { from: 'n-yaqoob', to: 'n-brothers' },
+                
+                // Musa & Haroon (Horizontal)
+                { from: 'n-musa', to: 'n-haroon', type: 'horizontal' },
+                
+                // Dawood -> Suleiman
+                { from: 'n-dawood', to: 'n-suleiman' },
+                
+                // Zakriya -> Yahya & Esaa (guardian)
+                { from: 'n-zakriya', to: 'n-yahya' },
+                { from: 'n-zakriya', to: 'n-esaa' }
+            ];
+
+            const containerRect = document.querySelector('.tree-container').getBoundingClientRect();
+
+            connections.forEach(conn => {
+                const fromEl = document.getElementById(conn.from);
+                const toEl = document.getElementById(conn.to);
+                if (!fromEl || !toEl) return;
+
+                const fRect = fromEl.getBoundingClientRect();
+                const tRect = toEl.getBoundingClientRect();
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.classList.add('connection');
+
+                let d = "";
+
+                if (conn.type === 'horizontal') {
+                    const startX = fRect.right - containerRect.left;
+                    const startY = fRect.top + fRect.height / 2 - containerRect.top;
+                    const endX = tRect.left - containerRect.left - 6; 
+                    const endY = tRect.top + tRect.height / 2 - containerRect.top;
+                    
+                    const curveOffset = Math.abs(endX - startX) / 2;
+                    d = `M ${startX} ${startY} C ${startX + curveOffset} ${startY}, ${endX - curveOffset} ${endY}, ${endX} ${endY}`;
+                } else {
+                    const startX = fRect.left + fRect.width / 2 - containerRect.left;
+                    const startY = fRect.bottom - containerRect.top;
+                    
+                    const endX = tRect.left + tRect.width / 2 - containerRect.left;
+                    const endY = tRect.top - containerRect.top - 6; 
+                    
+                    const curveOffset = Math.abs(endY - startY) / 1.5;
+                    d = `M ${startX} ${startY} C ${startX} ${startY + curveOffset}, ${endX} ${endY - curveOffset}, ${endX} ${endY}`;
+                }
+                
+                path.setAttribute('d', d);
+                svg.appendChild(path);
+            });
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(drawTreeLines, 100); 
+        });
+        window.addEventListener('resize', drawTreeLines);
+
+    </script>
+</body>
+</html>
